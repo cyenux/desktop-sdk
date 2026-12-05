@@ -35,7 +35,8 @@
 
 /*
  * SPDX-FileCopyrightText: Euro-Office contributors
- * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ * SPDX-FileCopyrightText: Halo Business
+ * Modified by Euro-Office contributors and Halo Business, see MODIFICATIONS.txt
  */
 
 #include "include/cef_browser.h"
@@ -2209,7 +2210,7 @@ public:
 	// delegate it uses MainContext's global settings, which match ours.
 	CAscClientHandler() : client::ClientHandler(nullptr, false,
 												false,
-												"https://onlyoffice.com/")
+												"about:blank")
 	{
 		delegate_ = this;
 		m_pParent = NULL;

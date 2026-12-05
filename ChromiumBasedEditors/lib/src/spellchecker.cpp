@@ -35,7 +35,8 @@
 
 /*
  * SPDX-FileCopyrightText: Euro-Office contributors
- * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ * SPDX-FileCopyrightText: Halo Business
+ * Modified by Euro-Office contributors and Halo Business, see MODIFICATIONS.txt
  */
 
 #include "../src/applicationmanager_p.h"
@@ -763,7 +764,7 @@ public:
 		}
 
 		if (!NSFile::CFileBinary::Exists(sAll_dic))
-			NSFile::CFileBinary::SaveToFile(sAll_dic, L"2\nonlyoffice\nONLYOFFICE", true);
+			NSFile::CFileBinary::SaveToFile(sAll_dic, L"3\nhalooffice\nHaloOffice\nHalo Business", true);
 
 		std::string sAff = U_TO_UTF8(sAll_aff);
 		std::string sDic = U_TO_UTF8(sAll_dic);

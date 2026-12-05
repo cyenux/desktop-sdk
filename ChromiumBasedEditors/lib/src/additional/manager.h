@@ -33,6 +33,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Halo Business
+ * Modified by Halo Business, see MODIFICATIONS.txt
+ */
+
 #ifndef APPLICATION_MANAGER_ADDITIONAL_H
 #define APPLICATION_MANAGER_ADDITIONAL_H
 
@@ -79,7 +84,7 @@ public:
 	virtual void Local_Save_Start() {}
 	virtual bool Local_Save_End(bool bIsNeedSaveDialog, int nId, CefRefPtr<CefBrowser> browser) { return false; }
 
-	virtual std::wstring GetExternalSchemeName() { return L"oo-office"; }
+	virtual std::wstring GetExternalSchemeName() { return L"halo-office"; }
 };
 
 CApplicationManagerAdditionalBase* Create_ApplicationManagerAdditional(CAscApplicationManager* pManager);

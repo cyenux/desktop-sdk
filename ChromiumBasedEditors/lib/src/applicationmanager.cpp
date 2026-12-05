@@ -35,7 +35,8 @@
 
 /*
  * SPDX-FileCopyrightText: Euro-Office contributors
- * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ * SPDX-FileCopyrightText: Halo Business
+ * Modified by Euro-Office contributors and Halo Business, see MODIFICATIONS.txt
  */
 
 #include "./applicationmanager_p.h"
@@ -132,8 +133,8 @@ CAscApplicationSettings::CAscApplicationSettings()
 
 	user_providers_path = L"";
 
-	converter_application_name    = "Euro-Office";
-	converter_application_company = "Euro-Office";
+	converter_application_name    = "Halo Office";
+	converter_application_company = "Halo Business";
 
 	macroses_support = true;
 	plugins_support = true;
@@ -1348,7 +1349,7 @@ std::wstring CAscApplicationManager::GetExternalSchemeName()
 {
 	if (m_pInternal->m_pAdditional)
 		return m_pInternal->m_pAdditional->GetExternalSchemeName();
-	return L"oo-office";
+	return L"halo-office";
 }
 
 std::string CAscApplicationManager::GetErrorPageAddon(const ErrorPageType& type)

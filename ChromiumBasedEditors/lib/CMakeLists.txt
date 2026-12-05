@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: Euro-Office contributors
+# SPDX-FileCopyrightText: Halo Business
 
 cmake_minimum_required(VERSION 3.17)
 project(AscDocumentScoreProject LANGUAGES CXX C)
@@ -109,7 +110,7 @@ add_library(ascdocumentscore SHARED)
 if(APPLE)
     set_target_properties(ascdocumentscore PROPERTIES
         FRAMEWORK TRUE
-        MACOSX_FRAMEWORK_IDENTIFIER asc.euro-office.ascdocumentscore
+        MACOSX_FRAMEWORK_IDENTIFIER com.halobusiness.ascdocumentscore
         MACOSX_FRAMEWORK_BUNDLE_VERSION 1.0
         MACOSX_FRAMEWORK_SHORT_VERSION_STRING 1.0
     )
