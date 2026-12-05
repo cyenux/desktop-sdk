@@ -35,7 +35,8 @@
 
 /*
  * SPDX-FileCopyrightText: Euro-Office contributors
- * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ * SPDX-FileCopyrightText: Halo Business
+ * Modified by Euro-Office contributors and Halo Business, see MODIFICATIONS.txt
  */
 
 #ifndef APPLICATION_MANAGER_PRIVATE_H
@@ -1813,7 +1814,8 @@ public:
 
 		m_bIsUpdateFontsAttack = false;
 
-		m_bDisableAI = false;
+		m_bDisableAI = true;
+		CPluginsManager::DisableAI();
 
 		m_nCurrentCryptoMode = NSAscCrypto::None;
 
@@ -2072,13 +2074,9 @@ public:
 			}
 		}
 
-		m_bDisableAI = false;
-		std::map<std::string, std::string>::iterator pairDisableAI = _map->find("disable-ai");
-		if (pairDisableAI != _map->end() && "1" == pairDisableAI->second)
-		{
-			m_bDisableAI = true;
-			CPluginsManager::DisableAI();
-		}
+		// Enforce AI disabled by default regardless of user settings in Halo Office.
+		m_bDisableAI = true;
+		CPluginsManager::DisableAI();
 
 		m_oKeyboardChecker.SetEnabled(m_bIsUseSpellCheckKeyboardInput);
 	}

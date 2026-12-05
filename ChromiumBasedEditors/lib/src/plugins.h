@@ -33,6 +33,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Halo Business
+ * Modified by Halo Business, see MODIFICATIONS.txt
+ */
+
 #ifndef APPLICATION_PLUGINS_H
 #define APPLICATION_PLUGINS_H
 
@@ -103,7 +108,10 @@ public:
 
 	static std::set<std::string>& GetDisableGUIDS()
 	{
-		static std::set<std::string> s = {};
+		static std::set<std::string> s = {
+			"{9DC93CDB-B576-4F0C-B55E-FCC9C48DD007}",
+			"{9DC93CDB-B576-4F0C-B55E-FCC9C48DD777}"
+		};
 		return s;
 	}
 
@@ -276,23 +284,9 @@ public:
 
 	bool InstallPluginFromStore(const std::wstring& name)
 	{
-		std::wstring sPackageUrl = L"https://github.com/ONLYOFFICE/onlyoffice.github.io/releases/latest/download/" + name + L".plugin";
-
-		std::wstring sTmpFile = NSDirectory::GetTempPath() + L"/temp_asc_plugin.plugin";
-		if (NSFile::CFileBinary::Exists(sTmpFile))
-			NSFile::CFileBinary::Remove(sTmpFile);
-
-		CFileDownloaderWrapper oDownloader(sPackageUrl, sTmpFile);
-		oDownloader.DownloadSync();
-
-		bool bResult = false;
-		if (NSFile::CFileBinary::Exists(sTmpFile))
-		{
-			bResult = AddPlugin(sTmpFile);
-			NSFile::CFileBinary::Remove(sTmpFile);
-		}
-
-		return bResult;
+		// External plugin marketplace downloads are disabled in Halo Office.
+		(void)name;
+		return false;
 	}
 
 private:

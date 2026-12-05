@@ -35,7 +35,8 @@
 
 /*
  * SPDX-FileCopyrightText: Euro-Office contributors
- * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ * SPDX-FileCopyrightText: Halo Business
+ * Modified by Euro-Office contributors and Halo Business, see MODIFICATIONS.txt
  */
 #include <cstdlib>
 #include "./external_process_with_childs.h"
@@ -758,7 +759,8 @@ namespace asc_client_renderer
 			m_bIsMacrosesSupport = true;
 			m_bIsPluginsSupport = true;
 
-			m_bDisableAI = false;
+			m_bDisableAI = true;
+			CPluginsManager::DisableAI();
 
 			CheckDefaults();
 
@@ -815,9 +817,9 @@ namespace asc_client_renderer
 
 			m_sLocalFileFolderWithoutFile = default_params.GetValueW("recovery_file_folder");
 
-			m_bDisableAI = (default_params.GetValue("disable-ai") == "1") ? true : false;
-			if (m_bDisableAI)
-				CPluginsManager::DisableAI();
+			// Enforce AI disabled regardless of renderer params in Halo Office.
+			m_bDisableAI = true;
+			CPluginsManager::DisableAI();
 #if 0
 		default_params.Print();
 #endif
@@ -2557,20 +2559,14 @@ window._external_process_callback = {};\n\
 				else
 				{
 					// Парсим json конфиг
-					std::wstring sBaseUrl, sPluginName;
 					std::wstring sBackupStart = L"backup\":true";
-					std::wstring sBaseUrlStart = L"baseUrl\":\"";
-					std::wstring sBaseUrlEnd = L"\"";
-
 					std::string::size_type pos = sData.find(sBackupStart);
-					std::string::size_type pos1 = sData.find(sBaseUrlStart);
-					std::string::size_type pos2 = sData.find(sBaseUrlEnd, pos1 + sBaseUrlStart.length());
 
 					// Нужно восстановить плагин из папки backup
 					if (pos != std::string::npos)
 					{
-						pos1 = sData.find(L"asc.{");
-						pos2 = sData.find(L'}', pos1);
+						std::string::size_type pos1 = sData.find(L"asc.{");
+						std::string::size_type pos2 = sData.find(L'}', pos1);
 
 						if (pos1 != std::string::npos && pos2 != std::string::npos && pos2 > pos1)
 						{
@@ -2578,60 +2574,7 @@ window._external_process_callback = {};\n\
 							bResult = oPlugins.RestorePlugin(sGuid);
 						}
 					}
-					// Установка из стора по ссылке
-					else if (pos1 != std::string::npos && pos2 != std::string::npos && pos2 > pos1)
-					{
-						sBaseUrl = sData.substr(pos1 + sBaseUrlStart.length(), pos2 - pos1 - sBaseUrlStart.length());
-
-						auto pos = sBaseUrl.rfind(L"/", sBaseUrl.length() - 2);
-						sPluginName = sBaseUrl.substr(pos);
-						sPluginName.erase(std::remove(sPluginName.begin(), sPluginName.end(), L'/'), sPluginName.end());
-
-						std::wstring sPackageUrl = sBaseUrl + L"/deploy/" + sPluginName + L".plugin";
-						if (0 == sBaseUrl.find(L"https://onlyoffice.github.io"))
-							sPackageUrl = L"https://github.com/ONLYOFFICE/onlyoffice.github.io/releases/latest/download/" + sPluginName + L".plugin";
-						else if (0 == sBaseUrl.find(L"https://onlyoffice-plugins.github.io/onlyoffice.github.io"))
-							sPackageUrl = L"https://github.com/ONLYOFFICE-PLUGINS/onlyoffice.github.io/releases/latest/download/" + sPluginName + L".plugin";
-
-						std::wstring sTmpFile = NSFile::CFileBinary::GetTempPath() + L"/temp_asc_plugin.plugin";
-						if (NSFile::CFileBinary::Exists(sTmpFile))
-							NSFile::CFileBinary::Remove(sTmpFile);
-
-						CFileDownloaderWrapper oDownloader(sPackageUrl, sTmpFile);
-						oDownloader.DownloadSync();
-
-						if (NSFile::CFileBinary::Exists(sTmpFile))
-						{
-							bResult = oPlugins.AddPlugin(sTmpFile);
-							NSFile::CFileBinary::Remove(sTmpFile);
-						}
-					}
-				}
-
-				// ENGINE can be updated!!!
-				if (true)
-				{
-					std::wstring baseUrl = L"https://onlyoffice.github.io/sdkjs-plugins/v1/";
-					std::vector<std::wstring> arFiles = {L"plugins.js", L"plugins-ui.js", L"plugins.css"};
-					std::wstring userFolder = m_sUserPlugins + L"/v1/";
-
-					for (std::vector<std::wstring>::const_iterator i = arFiles.cbegin(); i != arFiles.cend(); i++)
-					{
-						std::wstring sTmpFile = NSFile::CFileBinary::CreateTempFileWithUniqueName(NSFile::CFileBinary::GetTempPath(), L"IMG");
-						if (NSFile::CFileBinary::Exists(sTmpFile))
-							NSFile::CFileBinary::Remove(sTmpFile);
-
-						CFileDownloaderWrapper oDownloader(baseUrl + *i, sTmpFile);
-						oDownloader.DownloadSync();
-
-						if (NSFile::CFileBinary::Exists(sTmpFile))
-						{
-							std::wstring outFile = userFolder + *i;
-							if (NSFile::CFileBinary::Exists(outFile))
-								NSFile::CFileBinary::Remove(outFile);
-							NSFile::CFileBinary::Copy(sTmpFile, outFile);
-						}
-					}
+					// External marketplace plugin downloads are disabled in Halo Office.
 				}
 
 				// send to editor
