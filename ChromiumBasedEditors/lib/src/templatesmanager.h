@@ -45,6 +45,7 @@
 #include "./../../../../core/DesktopEditor/common/StringExt.h"
 #include "./x2t.h"
 #include "./../../../../core/DesktopEditor/common/Base64.h"
+#include <algorithm>
 #include <cstdint>
 #include <set>
 
@@ -390,7 +391,11 @@ public:
 			std::wstring sCandidate = sSystemTemplatesPath + L"/" + sSubDir;
 			if (!NSDirectory::Exists(sCandidate))
 				return false;
-			if (setTemplateDirs.insert(sCandidate).second)
+			std::wstring sKey = sCandidate;
+#if defined(_WIN32) || defined(__APPLE__)
+			NSStringExt::ToLower(sKey);
+#endif
+			if (setTemplateDirs.insert(sKey).second)
 				arTemplateDirs.push_back(sCandidate);
 			return true;
 		};
@@ -456,12 +461,18 @@ public:
 		for (std::vector<std::wstring>::iterator i = arTemplatesPathsTmp.begin(); i != arTemplatesPathsTmp.end(); i++)
 		{
 #ifdef _WIN32
-			if (i->find(L"\\.git\\") == std::wstring::npos && setUniquePaths.insert(*i).second)
-				arTemplatesPaths.push_back(*i);
+			if (i->find(L"\\.git\\") != std::wstring::npos)
+				continue;
 #else
-			if (i->find(L"/.git/") == std::wstring::npos && setUniquePaths.insert(*i).second)
-				arTemplatesPaths.push_back(*i);
+			if (i->find(L"/.git/") != std::wstring::npos)
+				continue;
 #endif
+			std::wstring sKey = *i;
+#if defined(_WIN32) || defined(__APPLE__)
+			NSStringExt::ToLower(sKey);
+#endif
+			if (setUniquePaths.insert(sKey).second)
+				arTemplatesPaths.push_back(*i);
 		}
 
 		// сортируем (нужно для сравнения для старого набора)
