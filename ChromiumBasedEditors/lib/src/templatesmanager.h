@@ -45,6 +45,8 @@
 #include "./../../../../core/DesktopEditor/common/StringExt.h"
 #include "./x2t.h"
 #include "./../../../../core/DesktopEditor/common/Base64.h"
+#include <cstdint>
+#include <set>
 
 class CTemplateRec
 {
@@ -340,7 +342,10 @@ public:
 
 		std::vector<std::wstring> arLangs;
 		if (m_sLang.empty())
+		{
 			arLangs.push_back(L"en-US");
+			arLangs.push_back(L"id-ID");
+		}
 		else
 		{
 			NSStringExt::Split(m_sLang, ';', arLangs);
@@ -360,95 +365,101 @@ public:
 				arLangs.insert(i, sInsert);
 		}
 
-		std::wstring sLang = L"";
-		for (int nIteration = 0; nIteration < 2; ++nIteration)
+		// Ensure EN UI users also receive ID templates alongside EN templates.
+		bool bHasEn = false;
+		bool bHasId = false;
+		for (std::vector<std::wstring>::iterator i = arLangs.begin(); i != arLangs.end(); i++)
 		{
-			for (std::vector<std::wstring>::iterator i = arLangs.begin(); i != arLangs.end(); i++)
-			{
-				std::wstring sTest = *i;
-				if (sTest.length() == 2)
-				{
-					std::wstring s1 = sTest; NSStringExt::ToLower(s1);
-					std::wstring s2 = sTest; NSStringExt::ToUpper(s2);
-
-					if (NSDirectory::Exists(sSystemTemplatesPath + L"/" + s1))
-					{
-						sLang = s1;
-						break;
-					}
-					if (NSDirectory::Exists(sSystemTemplatesPath + L"/" + s2))
-					{
-						sLang = s2;
-						break;
-					}
-				}
-				else
-				{
-					std::wstring s1 = sTest; NSStringExt::Replace(s1, L"_", L"-");
-					std::wstring s2 = sTest; NSStringExt::Replace(s2, L"-", L"_");
-
-					if (NSDirectory::Exists(sSystemTemplatesPath + L"/" + s1))
-					{
-						sLang = s1;
-						break;
-					}
-					if (NSDirectory::Exists(sSystemTemplatesPath + L"/" + s2))
-					{
-						sLang = s2;
-						break;
-					}
-				}
-			}
-
-			if (!sLang.empty())
-				break;
-
-			for (std::vector<std::wstring>::iterator i = arLangs.begin(); i != arLangs.end(); i++)
-			{
-				std::wstring sTest = *i;
-				if (sTest.length() > 2)
-				{
-					sTest = sTest.substr(0, 2);
-					std::wstring s1 = sTest; NSStringExt::ToLower(s1);
-					std::wstring s2 = sTest; NSStringExt::ToUpper(s2);
-
-					if (NSDirectory::Exists(sSystemTemplatesPath + L"/" + s1))
-					{
-						sLang = s1;
-						break;
-					}
-					if (NSDirectory::Exists(sSystemTemplatesPath + L"/" + s2))
-					{
-						sLang = s2;
-						break;
-					}
-				}
-			}
-
-			if (!sLang.empty())
-				break;
-
-			arLangs.clear();
-			arLangs.push_back(L"en-US");
+			std::wstring sLower = *i;
+			NSStringExt::ToLower(sLower);
+			if (sLower == L"en" || 0 == sLower.find(L"en-") || 0 == sLower.find(L"en_"))
+				bHasEn = true;
+			if (sLower == L"id" || 0 == sLower.find(L"id-") || 0 == sLower.find(L"id_"))
+				bHasId = true;
+		}
+		if (bHasEn && !bHasId)
+		{
+			arLangs.push_back(L"id-ID");
+			arLangs.push_back(L"id");
 		}
 
-		if (NSDirectory::Exists(sSystemTemplatesPath + L"/" + sLang))
-			sSystemTemplatesPath = sSystemTemplatesPath + L"/" + sLang;
+		std::vector<std::wstring> arTemplateDirs;
+		std::set<std::wstring> setTemplateDirs;
+		auto fnTryAddLangDir = [&](const std::wstring& sSubDir) -> bool
+		{
+			std::wstring sCandidate = sSystemTemplatesPath + L"/" + sSubDir;
+			if (!NSDirectory::Exists(sCandidate))
+				return false;
+			if (setTemplateDirs.insert(sCandidate).second)
+				arTemplateDirs.push_back(sCandidate);
+			return true;
+		};
 
-		std::vector<std::wstring> arTemplatesPathsTmp = NSDirectory::GetFiles(sSystemTemplatesPath, true);
+		for (std::vector<std::wstring>::iterator i = arLangs.begin(); i != arLangs.end(); i++)
+		{
+			std::wstring sTest = *i;
+			if (sTest.length() == 2)
+			{
+				std::wstring s1 = sTest; NSStringExt::ToLower(s1);
+				std::wstring s2 = sTest; NSStringExt::ToUpper(s2);
+
+				if (!fnTryAddLangDir(s1))
+					fnTryAddLangDir(s2);
+			}
+			else if (sTest.length() > 2)
+			{
+				std::wstring s1 = sTest; NSStringExt::Replace(s1, L"_", L"-");
+				std::wstring s2 = sTest; NSStringExt::Replace(s2, L"-", L"_");
+
+				if (!fnTryAddLangDir(s1))
+					fnTryAddLangDir(s2);
+			}
+		}
+
+		for (std::vector<std::wstring>::iterator i = arLangs.begin(); i != arLangs.end(); i++)
+		{
+			std::wstring sTest = *i;
+			if (sTest.length() > 2)
+			{
+				sTest = sTest.substr(0, 2);
+				std::wstring s1 = sTest; NSStringExt::ToLower(s1);
+				std::wstring s2 = sTest; NSStringExt::ToUpper(s2);
+
+				if (!fnTryAddLangDir(s1))
+					fnTryAddLangDir(s2);
+			}
+		}
+
+		if (arTemplateDirs.empty())
+		{
+			fnTryAddLangDir(L"en-US");
+			fnTryAddLangDir(L"en");
+			fnTryAddLangDir(L"EN");
+			fnTryAddLangDir(L"id");
+			fnTryAddLangDir(L"ID");
+		}
+		if (arTemplateDirs.empty() && NSDirectory::Exists(sSystemTemplatesPath))
+			arTemplateDirs.push_back(sSystemTemplatesPath);
+
+		std::vector<std::wstring> arTemplatesPathsTmp;
+		for (std::vector<std::wstring>::iterator i = arTemplateDirs.begin(); i != arTemplateDirs.end(); i++)
+		{
+			NSDirectory::GetFiles2(*i, arTemplatesPathsTmp, true);
+		}
 		if (!m_pManager->m_oSettings.user_templates_path.empty())
 			NSDirectory::GetFiles2(m_pManager->m_oSettings.user_templates_path, arTemplatesPathsTmp, true);
 
-		// удаляем папки, которые не нужно парсить
+		// удаляем папки, которые не нужно парсить (и дубликаты путей)
 		std::vector<std::wstring> arTemplatesPaths;
 		arTemplatesPaths.reserve(arTemplatesPathsTmp.size());
+		std::set<std::wstring> setUniquePaths;
 		for (std::vector<std::wstring>::iterator i = arTemplatesPathsTmp.begin(); i != arTemplatesPathsTmp.end(); i++)
 		{
 #ifdef _WIN32
-			if (i->find(L"\\.git\\") == std::wstring::npos)
+			if (i->find(L"\\.git\\") == std::wstring::npos && setUniquePaths.insert(*i).second)
 				arTemplatesPaths.push_back(*i);
 #else
-			if (i->find(L"/.git/") == std::wstring::npos)
+			if (i->find(L"/.git/") == std::wstring::npos && setUniquePaths.insert(*i).second)
 				arTemplatesPaths.push_back(*i);
 #endif
 		}
@@ -518,7 +529,7 @@ public:
 		bool bIsNeedConvert = false;
 		for (std::vector<std::wstring>::iterator i = arTemplatesPaths.begin(); i != arTemplatesPaths.end(); i++)
 		{
-			std::wstring sOutputFile = sOutputDir + L"/" + GetFileName(NSFile::GetFileName(*i)) + L".jpg";
+			std::wstring sOutputFile = GetThumbnailCachePath(sOutputDir, *i);
 			if (NSFile::CFileBinary::Exists(sOutputFile))
 				continue;
 
@@ -537,7 +548,7 @@ public:
 			if (!m_bRunThread)
 				break;
 
-			std::wstring sOutputFile = sOutputDir + L"/" + GetFileName(NSFile::GetFileName(*i)) + L".jpg";
+			std::wstring sOutputFile = GetThumbnailCachePath(sOutputDir, *i);
 			if (NSFile::CFileBinary::Exists(sOutputFile))
 			{
 				SetIcon(nCurrentId, sOutputFile);
@@ -625,6 +636,25 @@ public:
 
 		m_bRunThread = FALSE;
 		return 0;
+	}
+
+	std::wstring GetThumbnailCachePath(const std::wstring& sOutputDir, const std::wstring& sTemplatePath)
+	{
+		std::string sUtf8Path = U_TO_UTF8(sTemplatePath);
+		uint64_t nHash = 14695981039346656037ULL;
+		for (size_t i = 0; i < sUtf8Path.size(); ++i)
+		{
+			nHash ^= static_cast<unsigned char>(sUtf8Path[i]);
+			nHash *= 1099511628211ULL;
+		}
+		static const wchar_t hexChars[] = L"0123456789abcdef";
+		std::wstring sHex(16, L'0');
+		for (int i = 15; i >= 0; --i)
+		{
+			sHex[i] = hexChars[nHash & 0xF];
+			nHash >>= 4;
+		}
+		return sOutputDir + L"/" + sHex + L"_" + GetFileName(NSFile::GetFileName(sTemplatePath)) + L".jpg";
 	}
 
 	std::wstring GetFileName(const std::wstring& name)
