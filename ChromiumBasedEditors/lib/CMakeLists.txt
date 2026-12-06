@@ -631,18 +631,18 @@ elseif(APPLE)
 endif()
 
 if(APPLE)
-    function(configure_cef_helper_plist bundle_name bundle_id_suffix)
+    function(configure_cef_helper_plist bundle_name display_name bundle_id_suffix)
         set(EXECUTABLE_NAME "${bundle_name}")
-        set(PRODUCT_NAME "${bundle_name}")
+        set(DISPLAY_NAME "${display_name}")
         set(BUNDLE_ID_SUFFIX "${bundle_id_suffix}")
         set(VERSION_SHORT "1.0")
-        configure_file("${CEF_SAMPLES_PATH}/tests/cefsimple/mac/helper-Info.plist"
+        configure_file("${CMAKE_CURRENT_SOURCE_DIR}/mac/helper-Info.plist.in"
                        "${CMAKE_CURRENT_BINARY_DIR}/helper-plists/${bundle_name}-Info.plist")
     endfunction()
 
-    configure_cef_helper_plist("editors_helper" "")
-    configure_cef_helper_plist("editors_helper (GPU)" ".GPU")
-    configure_cef_helper_plist("editors_helper (Renderer)" ".Renderer")
+    configure_cef_helper_plist("editors_helper" "Halo Office Helper" "")
+    configure_cef_helper_plist("editors_helper (GPU)" "Halo Office Helper (GPU)" ".GPU")
+    configure_cef_helper_plist("editors_helper (Renderer)" "Halo Office Helper (Renderer)" ".Renderer")
 
     # EO_CORE_OUTPUT_DIR is where x2t/converters/ICU land (via each library's own
     # copy_artifacts_to_folder() call) — point it at "<staging-root>/converter"

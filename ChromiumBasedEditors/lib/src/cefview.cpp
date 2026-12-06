@@ -2926,6 +2926,11 @@ public:
 		uint32_t requested_permissions,
 		CefRefPtr<CefPermissionPromptCallback> callback) OVERRIDE
 	{
+		if ((requested_permissions & CEF_PERMISSION_TYPE_NOTIFICATIONS) != 0)
+		{
+			callback->Continue(CEF_PERMISSION_RESULT_DENY);
+			return true;
+		}
 		if ((requested_permissions & CEF_PERMISSION_TYPE_CLIPBOARD) != 0)
 		{
 			callback->Continue(CEF_PERMISSION_RESULT_ACCEPT);

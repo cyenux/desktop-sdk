@@ -215,6 +215,17 @@ public:
 		{
 			command_line->AppendSwitchWithValue("--force-color-profile", m_ColorProfile);
 		}
+
+		// Suppress OS-level notification registration/prompts in offline desktop editors.
+		command_line->AppendSwitch("disable-notifications");
+		command_line->AppendSwitch("disable-background-networking");
+		{
+			const std::string disableFeatures = command_line->GetSwitchValue("disable-features").ToString();
+			if (disableFeatures.empty())
+				command_line->AppendSwitchWithValue("disable-features", "Notifications");
+			else if (disableFeatures.find("Notifications") == std::string::npos)
+				command_line->AppendSwitchWithValue("disable-features", disableFeatures + ",Notifications");
+		}
 	}
 };
 
